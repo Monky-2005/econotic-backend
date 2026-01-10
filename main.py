@@ -61,7 +61,10 @@ class GastoRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
-
+# Esquema para actualizar datos del usuario
+class UserUpdate(BaseModel):
+    name: str
+    password: str
 # [NUEVO] Esquema para el registro
 class RegisterRequest(BaseModel):
     name: str
@@ -185,3 +188,18 @@ def get_chat_history(user_id: int):
     mensajes = db.query(MessageDB).filter(MessageDB.user_id == user_id).order_by(MessageDB.id).all()
     return mensajes
 
+# --- ENDPOINT 9: ACTUALIZAR PERFIL USUARIO ---
+@app.put("/users/{user_id}")
+def update_user(user_id: int, user_update: UserUpdate):
+    db = SessionLocal()
+    usuario = db.query(Users).filter(Users.id == user_id).first()
+    
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    usuario.name = user_update.name
+    # En un caso real, aquí deberías encriptar la contraseña de nuevo
+    usuario.hashed_password = user_update.password 
+    
+    db.commit()
+    return {"status": "Usuario actualizado", "name": usuario.name}
