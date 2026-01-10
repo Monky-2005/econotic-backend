@@ -4,10 +4,16 @@ from sqlalchemy import create_engine, Column, Integer, String, DECIMAL, Date
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import date
+import os 
 
 # --- CONFIGURACIÓN DE BASE DE DATOS ---
 
-SQLALCHEMY_DATABASE_URL = "postgresql://postgres:admin@localhost/econotic_db"
+# Si existe DATABASE_URL (Render), la usa. Si no, usa localhost.
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:admin@localhost/econotic_db")
+
+# Corrección para que Render use postgresql:// en lugar de postgres://
+if SQLALCHEMY_DATABASE_URL and SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -144,4 +150,5 @@ def delete_transaction(id: int):
         raise HTTPException(status_code=404, detail="No encontrado")
     db.delete(gasto)
     db.commit()
+
     return {"status": "Eliminado"}
