@@ -37,7 +37,14 @@ class Users(Base):
     name = Column(String)  # <--- NUEVO: Guardamos el nombre real
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
-
+# --- MODELO 3: MENSAJES DE CHAT ---
+class MessageDB(Base):
+    __tablename__ = "messages"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer)
+    role = Column(String)  # "user" o "model"
+    content = Column(String)
+    timestamp = Column(Date, default=date.today)
 # Crea las tablas si no existen
 Base.metadata.create_all(bind=engine)
 
@@ -60,7 +67,10 @@ class RegisterRequest(BaseModel):
     name: str
     email: str
     password: str
-
+class MessageCreate(BaseModel):
+    user_id: int
+    role: str
+    content: str
 class UpdateRequest(BaseModel):
     amount: float
     comment: str
@@ -152,3 +162,25 @@ def delete_transaction(id: int):
     db.commit()
 
     return {"status": "Eliminado"}
+
+# --- ENDPOINT 7: GUARDAR MENSAJE ---
+@app.post("/chat/save/")
+def save_message(msg: MessageCreate):
+    db = SessionLocal()
+    nuevo_mensaje = MessageDB(
+        user_id=msg.user_id,
+        role=msg.role,
+        content=msg.content,
+        timestamp=date.today()
+    )
+    db.add(nuevo_mensaje)
+    db.commit()
+    return {"status": "Mensaje guardado"}
+
+# --- ENDPOINT 8: OBTENER HISTORIAL ---
+@app.get("/chat/history/{user_id}")
+def get_chat_history(user_id: int):
+    db = SessionLocal()
+    # Traemos los mensajes ordenados por ID (cronológico)
+    mensajes = db.query(MessageDB).filter(MessageDB.user_id == user_id).order_by(MessageDB.id).all()
+    return mensajes
