@@ -4,7 +4,7 @@ from sqlalchemy import create_engine, Column, Integer, String, DECIMAL, Date
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import date
-import os 
+import os
 
 # --- CONFIGURACIÓN DE BASE DE DATOS ---
 
@@ -184,3 +184,4 @@ def get_chat_history(user_id: int):
     # Traemos los mensajes ordenados por ID (cronológico)
     mensajes = db.query(MessageDB).filter(MessageDB.user_id == user_id).order_by(MessageDB.id).all()
     return mensajes
+
